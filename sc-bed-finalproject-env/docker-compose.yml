@@ -24,7 +24,7 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - ./support/db.sql:/docker-entrypoint-initdb.d/db.sql
+      - ./database/db.sql:/docker-entrypoint-initdb.d/db.sql
       - db_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mariadb-admin" , "-u", "root", "-proot", "ping", "-h", "localhost"]
