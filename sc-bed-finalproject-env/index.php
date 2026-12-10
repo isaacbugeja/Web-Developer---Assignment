@@ -1,3 +1,3 @@
 <?php
-header("Location: /client/index.html");
+header("Location: /client/index.php");
 exit;

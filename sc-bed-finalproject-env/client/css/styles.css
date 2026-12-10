@@ -1,0 +1,122 @@
+/* Default light mode */
+:root {
+  --background: #f5f5f5;
+  --text: #121212;
+  color-scheme: light;
+}
+
+/* System dark mode preference */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121212;
+    --text: #ffffff;
+    color-scheme: dark;
+  }
+}
+
+/* Manual light mode */
+:root[data-theme="light"] {
+  --background: #f5f5f5;
+  --text: #121212;
+  color-scheme: light;
+}
+
+/* Manual dark mode */
+:root[data-theme="dark"] {
+  --background: #121212;
+  --text: #ffffff;
+  color-scheme: dark;
+}
+
+/* Page layout */
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.container {
+  text-align: center;
+}
+
+/* Animated title */
+h1 {
+  font-size: 48px;
+  letter-spacing: 2px;
+  margin-bottom: 30px;
+  color: var(--text);
+  transition: color 0.3s;
+  animation: fadeUp 1.2s ease forwards;
+}
+
+/* Account buttons */
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  animation: fadeUp 1.2s ease 0.4s both;
+}
+
+.btn {
+  padding: 12px 25px;
+  border: 1px solid var(--text);
+  border-radius: 6px;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.register {
+  background-color: var(--text);
+  color: var(--background);
+}
+
+.login {
+  background-color: transparent;
+  color: var(--text);
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+  opacity: 0.8;
+}
+
+/* Dark mode toggle */
+#theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 45px;
+  height: 45px;
+  background-color: transparent;
+  color: var(--text);
+  border: 1px solid var(--text);
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#theme-toggle:hover {
+  transform: scale(1.1);
+}
+
+/* Fade and slide animation */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
