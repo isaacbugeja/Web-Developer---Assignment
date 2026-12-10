@@ -1,11 +1,17 @@
-/* Default light mode */
+/* =========================
+   Light mode (default)
+========================= */
+
 :root {
   --background: #f5f5f5;
   --text: #121212;
   color-scheme: light;
 }
 
-/* System dark mode preference */
+/* =========================
+   System theme preference
+========================= */
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #121212;
@@ -14,53 +20,78 @@
   }
 }
 
-/* Manual light mode */
+/* =========================
+   Manual theme selection
+========================= */
+
 :root[data-theme="light"] {
   --background: #f5f5f5;
   --text: #121212;
   color-scheme: light;
 }
 
-/* Manual dark mode */
 :root[data-theme="dark"] {
   --background: #121212;
   --text: #ffffff;
   color-scheme: dark;
 }
 
-/* Page layout */
+/* =========================
+   Global styling
+========================= */
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--background);
   color: var(--text);
   font-family: Arial, sans-serif;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+/* =========================
+   Landing page
+========================= */
+
+.landing {
+  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  transition:
-    background-color 0.3s,
-    color 0.3s;
+  padding: 20px;
 }
 
-.container {
+.landing .container {
   text-align: center;
 }
 
-/* Animated title */
-h1 {
+/* =========================
+   Animated title
+========================= */
+
+.landing h1 {
   font-size: 48px;
   letter-spacing: 2px;
   margin-bottom: 30px;
   color: var(--text);
-  transition: color 0.3s;
+  transition: color 0.3s ease;
   animation: fadeUp 1.2s ease forwards;
 }
 
-/* Account buttons */
+/* =========================
+   Account buttons
+========================= */
+
 .buttons {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 15px;
   animation: fadeUp 1.2s ease 0.4s both;
 }
@@ -70,7 +101,7 @@ h1 {
   border: 1px solid var(--text);
   border-radius: 6px;
   text-decoration: none;
-  transition: 0.3s;
+  transition: 0.3s ease;
 }
 
 .register {
@@ -88,27 +119,132 @@ h1 {
   opacity: 0.8;
 }
 
-/* Dark mode toggle */
-#theme-toggle {
+/* =========================
+   Theme switch positioning
+========================= */
+
+.theme-switch {
   position: fixed;
   top: 20px;
   right: 20px;
-  width: 45px;
-  height: 45px;
-  background-color: transparent;
-  color: var(--text);
-  border: 1px solid var(--text);
-  border-radius: 50%;
-  font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 1000;
+}
+
+/* =========================
+   Theme switch container
+========================= */
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 58px;
+  height: 30px;
+}
+
+/* Hide the default checkbox */
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* =========================
+   Slider appearance
+========================= */
+
+.slider {
+  position: absolute;
   cursor: pointer;
-  transition: 0.3s;
+  inset: 0;
+  background-color: #cccccc;
+  border-radius: 30px;
+  transition: 0.3s ease;
 }
 
-#theme-toggle:hover {
-  transform: scale(1.1);
+/* Sliding circle */
+
+.slider::before {
+  position: absolute;
+  content: "";
+  height: 22px;
+  width: 22px;
+  left: 4px;
+  bottom: 4px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  transition: 0.3s ease;
 }
 
-/* Fade and slide animation */
+/* Dark mode position */
+
+.switch input:checked + .slider {
+  background-color: #444444;
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(28px);
+}
+
+/* Keyboard accessibility */
+
+.switch input:focus-visible + .slider {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+/* =========================
+   Sun and moon SVG icons
+========================= */
+
+.theme-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--text);
+  transition:
+    opacity 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Light mode icons */
+
+.sun {
+  opacity: 1;
+}
+
+.moon {
+  opacity: 0.4;
+}
+
+/* System dark mode icons */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .sun {
+    opacity: 0.4;
+  }
+
+  :root:not([data-theme]) .moon {
+    opacity: 1;
+  }
+}
+
+/* Manual dark mode icons */
+
+:root[data-theme="dark"] .sun {
+  opacity: 0.4;
+}
+
+:root[data-theme="dark"] .moon {
+  opacity: 1;
+}
+
+/* =========================
+   Fade-up animation
+========================= */
+
 @keyframes fadeUp {
   from {
     opacity: 0;
@@ -118,5 +254,37 @@ h1 {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* =========================
+   Mobile responsiveness
+========================= */
+
+@media (max-width: 600px) {
+  .landing h1 {
+    font-size: 32px;
+  }
+
+  .theme-switch {
+    top: 15px;
+    right: 15px;
+  }
+
+  .buttons {
+    gap: 10px;
+  }
+}
+
+/* =========================
+   Reduced motion accessibility
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
