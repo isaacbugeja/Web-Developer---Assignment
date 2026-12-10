@@ -53,6 +53,8 @@ body {
   transition:
     background-color 0.15s,
     color 0.15s;
+  display: flex;
+  flex-direction: column;
 }
 
 /* =========================
@@ -60,7 +62,7 @@ body {
 ========================= */
 
 .landing {
-  min-height: 100vh;
+  flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -80,8 +82,8 @@ body {
   letter-spacing: 2px;
   margin-bottom: 30px;
   color: var(--text);
-  transition: color 0.3s ease;
-  animation: fadeUp 1.2s ease forwards;
+  transition: color 0.3s;
+  animation: fadeUp 1.2s forwards;
 }
 
 /* =========================
@@ -93,7 +95,7 @@ body {
   justify-content: center;
   flex-wrap: wrap;
   gap: 15px;
-  animation: fadeUp 1.2s ease 0.4s both;
+  animation: fadeUp 1.2s 0.4s both;
 }
 
 .btn {
@@ -101,7 +103,7 @@ body {
   border: 1px solid var(--text);
   border-radius: 6px;
   text-decoration: none;
-  transition: 0.3s ease;
+  transition: 0.3s;
 }
 
 .register {
@@ -162,7 +164,7 @@ body {
   inset: 0;
   background-color: #cccccc;
   border-radius: 30px;
-  transition: 0.3s ease;
+  transition: 0.3s;
 }
 
 /* Sliding circle */
@@ -176,7 +178,7 @@ body {
   bottom: 4px;
   background-color: #ffffff;
   border-radius: 50%;
-  transition: 0.3s ease;
+  transition: 0.3s;
 }
 
 /* Dark mode position */
@@ -205,8 +207,8 @@ body {
   height: 20px;
   color: var(--text);
   transition:
-    opacity 0.3s ease,
-    color 0.3s ease;
+    opacity 0.3s,
+    color 0.3s;
 }
 
 /* Light mode icons */
@@ -287,4 +289,30 @@ body {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* =========================
+   Footer
+========================= */
+
+.site-footer {
+  width: 100%;
+  padding: 20px;
+  text-align: center;
+  border-top: 1px solid var(--footer-border);
+  color: var(--footer-text);
+  font-size: 13px;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.site-footer p {
+  margin: 5px 0;
+}
+
+.site-footer strong {
+  color: var(--text);
+  font-weight: 600;
+  transition: color 0.15s;
 }
