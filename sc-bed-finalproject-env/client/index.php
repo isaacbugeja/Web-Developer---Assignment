@@ -1,30 +1,32 @@
 <?php
 $pageTitle = "Kahuna - Home";
 require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/includes/theme-toggle.php';
 ?>
 
 <main class="landing">
 
-  <div class="container">
+  <body>
 
-    <h1>Welcome to Kahuna</h1>
+    <div class="container">
 
-    <div class="buttons">
+      <h1>Welcome to Kahuna</h1>
 
-      <a href="register.php" class="btn register">
-        Create Account
-      </a>
+      <div class="buttons">
 
-      <a href="login.php" class="btn login">
-        Login
-      </a>
+        <a href="register.php" class="btn register">
+          Create Account
+        </a>
+
+        <a href="login.php" class="btn login">
+          Login
+        </a>
+
+      </div>
 
     </div>
 
-  </div>
-
 </main>
 
-</body>
-
-</html>
+<?php
+require_once __DIR__ . '/includes/footer.php'; ?>
