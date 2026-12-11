@@ -2,7 +2,8 @@
 
     <p>
         Designed & Developed by
-        <strong>Isaac Bugeja</strong>
+        <strong><a target="_blank" rel="noopener noreferrer"
+                href="https://www.linkedin.com/in/isaac-bugeja-891a04237/">Isaac Bugeja</a></strong>
     </p>
 
     <p>
