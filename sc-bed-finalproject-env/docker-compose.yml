@@ -16,6 +16,8 @@ services:
     depends_on:
       mariadb:
         condition: service_healthy
+    env_file:
+      - ./.env
 
   mariadb:
     image: mariadb:latest
