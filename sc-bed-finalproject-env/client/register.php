@@ -1,8 +1,56 @@
 <?php
+
+// Create session to store error messages
+session_start();
+
+$error = $_SESSION['error'] ?? null;
+
+unset($_SESSION['error']);
+
 $pageTitle = "Kahuna - Create Account"; // Title page
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/theme-toggle.php';
 require_once __DIR__ . '/includes/home-button.php';
+require_once __DIR__ . '/includes/functions.php';
+
+
+// Handle form submission
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $first_name = $_POST['first_name'] ?? '';
+    $last_name = $_POST['last_name'] ?? '';
+    $email = $_POST['email'] ?? '';
+    $password = $_POST['password'] ?? '';
+    $confirm_password = $_POST['confirm_password'] ?? '';
+
+    try {
+        $registered = registerUser(
+            $first_name,
+            $last_name,
+            $email,
+            $password,
+            $confirm_password
+        );
+        // if successful, redirect to login page
+        if ($registered) {
+            header("Location: login.php", true, 303);
+            exit;
+        }
+        // else, set an error message in the session
+        else {
+            $_SESSION['error'] = "Registration failed. Please check your details.";
+        }
+
+    } catch (DomainException $e) {
+        $_SESSION['error'] = $e->getMessage();
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        $_SESSION['error'] = "An unexpected error occurred. Please try again.";
+    }
+    header("Location: register.php", true, 303);
+    exit;
+}
+
 ?>
 
 
@@ -55,6 +103,13 @@ require_once __DIR__ . '/includes/home-button.php';
             </button>
 
         </form>
+
+        <!-- Display error message if exists -->
+        <?php if (!empty($_SESSION['error'])): ?>
+            <p class="error-message">
+                <?php echo htmlspecialchars($error); ?>
+            </p>
+        <?php endif; ?>
 
         <p class="auth-redirect">
             Already have an account?
