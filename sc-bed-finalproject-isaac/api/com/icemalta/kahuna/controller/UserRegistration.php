@@ -73,20 +73,20 @@ class UserRegistration
             \sendResponse(null, 400, "Invalid role.");
             return;
         }
+        /* This section created an admin authentication password input from env variables*/
+        // // Protect admin registration
+        // if ($role === "admin") {
+        //     $adminCode = $requestData["adminCode"] ?? "";
+        //     $expectedCode = getenv("KAHUNA_ADMIN_CODE");
 
-        // Protect admin registration
-        if ($role === "admin") {
-            $adminCode = $requestData["adminCode"] ?? "";
-            $expectedCode = getenv("KAHUNA_ADMIN_CODE");
-
-            if (
-                !$expectedCode || !is_string($adminCode) ||
-                !hash_equals($expectedCode, $adminCode)
-            ) {
-                \sendResponse(null, 403, "Admin registration not authorised.");
-                return;
-            }
-        }
+        //     if (
+        //         !$expectedCode || !is_string($adminCode) ||
+        //         !hash_equals($expectedCode, $adminCode)
+        //     ) {
+        //         \sendResponse(null, 403, "Admin registration not authorised.");
+        //         return;
+        //     }
+        // }
 
         try {
             // Check whether the email already exists

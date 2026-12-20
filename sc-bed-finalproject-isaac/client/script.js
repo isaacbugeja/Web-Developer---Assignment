@@ -1,4 +1,3 @@
-// Use the existing API on the same local server as this page.
 const API_BASE = "/kahuna/api";
 const $ = (id) => document.getElementById(id);
 let token = "";
@@ -92,7 +91,9 @@ function handleForm(id, messageId, handler) {
 }
 
 function updateRoleFields() {
-  const isAdmin = $("signupRole").value === "admin";
+  // Uncomment below to enable admin role selection with security code. For now, all users are treated as regular users.
+  // const isAdmin = $("signupRole").value === "admin";
+  const isAdmin = false;
 
   $("adminCodeField").hidden = !isAdmin;
   $("signupAdminCode").required = isAdmin;
