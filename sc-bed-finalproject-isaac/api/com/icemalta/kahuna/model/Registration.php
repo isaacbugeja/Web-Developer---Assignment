@@ -88,4 +88,54 @@ class Registration
 
         return (int) $db->lastInsertId();
     }
+
+
+    public static function findBySerialNumber(
+        int $userId,
+        string $serialNumber
+    ): ?array {
+        $db = Database::connect();
+
+        $sql = "SELECT
+                p.serial_number AS serialNumber,
+                p.name AS productName,
+                p.warranty_years AS warrantyYears,
+                r.purchase_date AS purchaseDate,
+                r.registered_at AS registeredAt,
+
+                DATE_ADD(
+                    r.purchase_date,
+                    INTERVAL p.warranty_years YEAR
+                ) AS warrantyExpiry,
+
+                GREATEST(
+                    DATEDIFF(
+                        DATE_ADD(
+                            r.purchase_date,
+                            INTERVAL p.warranty_years YEAR
+                        ),
+                        CURRENT_DATE
+                    ),
+                    0
+                ) AS warrantyRemainingDays
+
+            FROM registrations r
+            INNER JOIN products p
+                ON r.serial_number = p.serial_number
+
+            WHERE r.user_id = :user_id
+            AND r.serial_number = :serial_number";
+
+        $stmt = $db->prepare($sql);
+
+        $stmt->execute([
+            "user_id" => $userId,
+            "serial_number" => $serialNumber
+        ]);
+
+        $product = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        return $product !== false ? $product : null;
+    }
+
 }

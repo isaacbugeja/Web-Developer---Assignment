@@ -186,10 +186,65 @@ class ProductRegistration
     }
 
 
+
     private static function viewProduct(array $requestData): void
     {
-        \sendResponse("View product: " . $requestData["dataId"]);
+        // Retrieve authentication token
+        $token = $requestData["token"] ?? "";
+
+        if (!is_string($token) || $token === "") {
+            \sendResponse(null, 401, "Authentication required.");
+            return;
+        }
+
+        try {
+            // Validate token and identify user
+            $userId = Token::getUserId($token);
+
+            if ($userId === null) {
+                \sendResponse(null, 401, "Invalid or expired token.");
+                return;
+            }
+
+            // Retrieve serial number from the URL
+            $serialNumber = $requestData["dataId"] ?? "";
+
+            // Validate serial number
+            if (!is_string($serialNumber)) {
+                \sendResponse(null, 400, "Invalid serial number.");
+                return;
+            }
+
+            $serialNumber = trim($serialNumber);
+
+            if ($serialNumber === "" || strlen($serialNumber) > 50) {
+                \sendResponse(null, 400, "Invalid serial number.");
+                return;
+            }
+
+            // Retrieve the customer's registered product
+            $product = Registration::findBySerialNumber(
+                $userId,
+                $serialNumber
+            );
+
+            if ($product === null) {
+                \sendResponse(null, 404, "Registered product not found.");
+                return;
+            }
+
+            // Return product details
+            \sendResponse([
+                "product" => $product
+            ], 200);
+
+        } catch (\PDOException $e) {
+            error_log($e->getMessage());
+
+            \sendResponse(null, 500, "Failed to retrieve product.");
+        }
     }
+
 
 
     private static function addProduct(array $requestData): void
