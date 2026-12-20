@@ -3,12 +3,36 @@ const $ = (id) => document.getElementById(id);
 let token = "";
 let userId = "";
 let signupMode = false;
+const SESSION_KEY = "kahunaSession";
 
 function showMessage(id, message, type = "success") {
   const box = $(id);
   box.className = "notice " + type;
   box.textContent = message;
   box.hidden = !message;
+}
+
+// Store session in localStorage to persist across page reloads.
+async function showDashboard(session) {
+  token = session.token;
+  userId = session.userId;
+
+  $("auth").hidden = true;
+  $("dashboard").hidden = false;
+  $("logout").hidden = false;
+  $("detail").hidden = true;
+
+  $("adminPanel").hidden = session.role !== "admin";
+
+  const firstName = session.name.trim().split(/\s+/)[0];
+
+  $("greeting").textContent = firstName
+    ? "Welcome, " + firstName + "."
+    : "Manage your products and check your warranties.";
+
+  showMessage("dashboardMessage", "");
+
+  await loadProducts();
 }
 
 // Common HTTP request function. Form data matches the starter PHP router's $_POST.
@@ -128,44 +152,44 @@ handleForm("signupForm", "authMessage", async (data, form) => {
 
 handleForm("loginForm", "authMessage", async (data, form) => {
   const result = await api("POST", "/UserAuthentication/login", data);
+
   const payload = result.data;
-  const receivedToken =
-    payload?.token ??
-    payload?.access_token ??
-    payload?.accessToken ??
-    payload?.apiKey;
+
+  const receivedToken = payload?.token;
+
   if (typeof receivedToken !== "string" || !receivedToken) {
-    throw new Error(
-      "Login did not return an authentication token. The login endpoint may not be implemented yet.",
-    );
+    throw new Error("Login did not return an authentication token.");
   }
-  token = receivedToken;
-  userId = String(
-    payload?.user?.id ??
-      payload?.user_id ??
-      payload?.userId ??
-      payload?.id ??
-      data.email,
-  );
+
+  const session = {
+    token: receivedToken,
+    userId: String(payload.user.id),
+    name: payload.user.name,
+    role: payload.user.role,
+  };
+
+  // Save session information in the browser tab
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
   form.reset();
-  $("auth").hidden = true;
-  $("dashboard").hidden = false;
-  $("logout").hidden = false;
-  $("detail").hidden = true;
-  const role = payload?.user?.role ?? payload?.role;
-  $("adminPanel").hidden = role !== "admin";
 
-  const fullName = payload?.user?.name ?? payload?.name ?? "";
-  const firstName = fullName.trim().split(/\s+/)[0];
-
-  $("greeting").textContent = firstName
-    ? "Welcome, " + firstName + "."
-    : "Manage your products and check your warranties.";
-
-  showMessage("dashboardMessage", "");
-  await loadProducts();
+  await showDashboard(session);
 });
 
+// Attempt to restore session from storage on page load.
+async function restoreSession() {
+  try {
+    const session = JSON.parse(sessionStorage.getItem(SESSION_KEY));
+
+    if (session && session.token) {
+      await showDashboard(session);
+    }
+  } catch (error) {
+    showSignedOut();
+  }
+}
+
+restoreSession();
 function createElement(tag, text, className = "") {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -239,6 +263,7 @@ async function loadProducts() {
       main.append(
         createElement("h3", nameOf(product) || "Appliance"),
         createElement("small", serial),
+        createElement("small", warrantyLabel(product), "warranty-status"),
       );
       const button = createElement("button", "View details", "secondary");
       button.type = "button";
