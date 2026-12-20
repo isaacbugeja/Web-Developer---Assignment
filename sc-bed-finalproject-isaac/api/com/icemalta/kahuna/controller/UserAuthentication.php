@@ -105,8 +105,35 @@ class UserAuthentication
     }
 
 
+
     private static function logout(array $requestData): void
     {
-        \sendResponse("User logout endpoint.");
+        // Retrieve the authentication token
+        $token = $_SERVER["HTTP_X_API_KEY"] ?? "";
+
+        // Check whether a token was provided
+        if ($token === "") {
+            \sendResponse(null, 401, "Authentication required.");
+            return;
+        }
+
+        try {
+            // Delete the authentication token
+            if (!Token::delete($token)) {
+                \sendResponse(null, 401, "Invalid or expired token.");
+                return;
+            }
+
+            // Return successful logout response
+            \sendResponse([
+                "message" => "Logout successful."
+            ], 200);
+
+        } catch (\PDOException $e) {
+            error_log($e->getMessage());
+
+            \sendResponse(null, 500, "Logout failed.");
+        }
     }
+
 }

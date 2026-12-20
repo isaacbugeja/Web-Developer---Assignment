@@ -62,8 +62,11 @@ if (empty($endPoint)) {
 }
 
 /* Extract Token */
+
+unset($requestData["user"], $requestData["token"]);
+
 if (isset($_SERVER["HTTP_X_API_KEY"])) {
-    $requestData["user"] = $_SERVER["HTTP_X_API_USER"];
+    $requestData["token"] = $_SERVER["HTTP_X_API_KEY"];
 }
 if (isset($_SERVER["HTTP_X_API_KEY"])) {
     $requestData["token"] = $_SERVER["HTTP_X_API_KEY"];
