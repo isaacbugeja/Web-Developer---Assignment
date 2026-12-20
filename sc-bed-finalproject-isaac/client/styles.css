@@ -345,3 +345,9 @@ input::placeholder {
 #adminPanel {
   margin-top: 22px;
 }
+
+.warranty-status {
+  color: #176d58 !important;
+  font-weight: 600;
+  margin-top: 5px;
+}

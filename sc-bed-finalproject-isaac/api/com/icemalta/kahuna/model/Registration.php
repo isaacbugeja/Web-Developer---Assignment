@@ -27,17 +27,35 @@ class Registration
     {
         $db = Database::connect();
 
-        $sql = "SELECT
-                    p.serial_number AS serialNumber,
-                    p.name AS productName,
-                    p.warranty_years AS warrantyYears,
-                    r.purchase_date AS purchaseDate,
-                    r.registered_at AS registeredAt
-                FROM registrations r
-                INNER JOIN products p
-                    ON r.serial_number = p.serial_number
-                WHERE r.user_id = :user_id
-                ORDER BY r.registered_at DESC";
+        $sql = "
+        SELECT
+            p.serial_number AS serialNumber,
+            p.name AS productName,
+            p.warranty_years AS warrantyYears,
+            r.purchase_date AS purchaseDate,
+            r.registered_at AS registeredAt,
+
+            DATE_ADD(
+                r.purchase_date,
+                INTERVAL p.warranty_years YEAR
+            ) AS warrantyExpiry,
+
+            GREATEST(
+                DATEDIFF(
+                    DATE_ADD(
+                        r.purchase_date,
+                        INTERVAL p.warranty_years YEAR
+                    ),
+                    CURRENT_DATE
+                ),
+                0
+            ) AS warrantyRemainingDays
+
+        FROM registrations r
+        INNER JOIN products p
+            ON r.serial_number = p.serial_number
+        WHERE r.user_id = :user_id
+        ORDER BY r.registered_at DESC";
 
         $stmt = $db->prepare($sql);
 
