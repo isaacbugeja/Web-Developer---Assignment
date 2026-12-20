@@ -91,18 +91,35 @@ function handleForm(id, messageId, handler) {
   });
 }
 
+function updateRoleFields() {
+  const isAdmin = $("signupRole").value === "admin";
+
+  $("adminCodeField").hidden = !isAdmin;
+  $("signupAdminCode").required = isAdmin;
+  $("signupAdminCode").disabled = !isAdmin;
+
+  if (!isAdmin) {
+    $("signupAdminCode").value = "";
+  }
+}
+
+$("signupRole").addEventListener("change", updateRoleFields);
+
+updateRoleFields();
+
 handleForm("signupForm", "authMessage", async (data, form) => {
-  // Client accounts only. The API must enforce any admin permissions itself.
-  const result = await api("POST", "/UserRegistration", {
-    ...data,
-    role: "client",
-  });
+  // Register using the selected account type
+  const result = await api("POST", "/UserRegistration", data);
+
   if (result.status !== 201) {
     throw new Error(
       "The API did not confirm account creation. Check the registration endpoint.",
     );
   }
+
   form.reset();
+  updateRoleFields();
+
   showAuthMode(false);
   $("loginEmail").value = data.email;
   showMessage("authMessage", "Account created. You can now sign in.");

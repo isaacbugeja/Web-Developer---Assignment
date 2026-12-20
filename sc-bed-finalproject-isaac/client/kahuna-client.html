@@ -84,6 +84,25 @@
                 required
               /><span class="hint">Use at least 8 characters.</span>
             </div>
+            <div class="field">
+              <label for="signupRole">Account type</label>
+
+              <select id="signupRole" name="role" required>
+                <option value="client">Client</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+
+            <div class="field" id="adminCodeField" hidden>
+              <label for="signupAdminCode">Admin registration code</label>
+
+              <input
+                type="password"
+                id="signupAdminCode"
+                name="adminCode"
+                disabled
+              />
+            </div>
             <button class="primary full" type="submit">Create account</button>
           </form>
           <div
@@ -173,6 +192,6 @@
       </section>
       <footer class="footer">Kahuna Control</footer>
     </main>
-   <script src="script.js" type="module"></script>
+    <script src="script.js" type="module"></script>
   </body>
 </html>
