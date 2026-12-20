@@ -49,4 +49,23 @@ class Users
 
         return (int) $db->lastInsertId();
     }
+
+    public static function findByEmail(string $email): ?array
+{
+    $db = Database::connect();
+
+    $sql = "SELECT id, name, email, password_hash, role
+            FROM users 
+            WHERE email = :email";
+
+    $stmt = $db->prepare($sql);
+
+    $stmt->execute([
+        "email" => $email
+    ]);
+
+    $user = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+    return $user !== false ? $user : null;
+}
 }

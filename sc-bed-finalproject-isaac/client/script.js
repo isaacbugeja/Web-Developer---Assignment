@@ -134,10 +134,14 @@ handleForm("loginForm", "authMessage", async (data, form) => {
   $("dashboard").hidden = false;
   $("logout").hidden = false;
   $("detail").hidden = true;
-  $("greeting").textContent =
-    payload?.user?.name || payload?.name
-      ? "Welcome, " + (payload?.user?.name ?? payload?.name) + "."
-      : "Manage your products and check your warranties.";
+
+  const fullName = payload?.user?.name ?? payload?.name ?? "";
+  const firstName = fullName.trim().split(/\s+/)[0];
+
+  $("greeting").textContent = firstName
+    ? "Welcome, " + firstName + "."
+    : "Manage your products and check your warranties.";
+
   showMessage("dashboardMessage", "");
   await loadProducts();
 });
