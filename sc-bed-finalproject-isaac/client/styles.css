@@ -341,3 +341,7 @@ input::placeholder {
     margin-left: auto;
   }
 }
+
+#adminPanel {
+  margin-top: 22px;
+}

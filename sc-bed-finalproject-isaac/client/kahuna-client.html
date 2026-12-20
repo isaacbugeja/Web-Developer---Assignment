@@ -190,6 +190,50 @@
           </section>
         </div>
       </section>
+      <section class="panel" id="adminPanel" hidden>
+        <h2>Add a new product</h2>
+
+        <p class="sub">Add a product to the Kahuna database.</p>
+
+        <form id="addProductForm" class="register-form">
+          <div class="field">
+            <label for="adminSerialNumber">Serial number</label>
+            <input
+              id="adminSerialNumber"
+              name="serialNumber"
+              type="text"
+              maxlength="50"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="adminProductName">Product name</label>
+            <input
+              id="adminProductName"
+              name="productName"
+              type="text"
+              maxlength="150"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="adminWarrantyYears">Warranty (years)</label>
+            <input
+              id="adminWarrantyYears"
+              name="warrantyYears"
+              type="number"
+              min="1"
+              max="2147483647"
+              step="1"
+              required
+            />
+          </div>
+
+          <button class="primary full" type="submit">Add product</button>
+        </form>
+      </section>
       <footer class="footer">Kahuna Control</footer>
     </main>
     <script src="script.js" type="module"></script>

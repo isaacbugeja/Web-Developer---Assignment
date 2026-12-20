@@ -51,21 +51,37 @@ class Users
     }
 
     public static function findByEmail(string $email): ?array
-{
-    $db = Database::connect();
+    {
+        $db = Database::connect();
 
-    $sql = "SELECT id, name, email, password_hash, role
+        $sql = "SELECT id, name, email, password_hash, role
             FROM users 
             WHERE email = :email";
 
-    $stmt = $db->prepare($sql);
+        $stmt = $db->prepare($sql);
 
-    $stmt->execute([
-        "email" => $email
-    ]);
+        $stmt->execute([
+            "email" => $email
+        ]);
 
-    $user = $stmt->fetch(\PDO::FETCH_ASSOC);
+        $user = $stmt->fetch(\PDO::FETCH_ASSOC);
 
-    return $user !== false ? $user : null;
-}
+        return $user !== false ? $user : null;
+    }
+
+    public static function isAdmin(int $userId): bool
+    {
+        $db = Database::connect();
+
+        $sql = "SELECT role FROM users
+            WHERE id = :user_id";
+
+        $stmt = $db->prepare($sql);
+
+        $stmt->execute([
+            "user_id" => $userId
+        ]);
+
+        return $stmt->fetchColumn() === "admin";
+    }
 }

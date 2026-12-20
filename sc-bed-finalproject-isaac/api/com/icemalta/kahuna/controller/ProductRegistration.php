@@ -5,10 +5,12 @@ namespace com\icemalta\kahuna\controller;
 require_once __DIR__ . '/../model/Registration.php';
 require_once __DIR__ . '/../model/Token.php';
 require_once __DIR__ . '/../model/Products.php';
+require_once __DIR__ . '/../model/Users.php';
 
 use com\icemalta\kahuna\model\Registration;
 use com\icemalta\kahuna\model\Token;
 use com\icemalta\kahuna\model\Products;
+use com\icemalta\kahuna\model\Users;
 class ProductRegistration
 {
     public static function handle(string $requestMethod, array $requestData): void
@@ -189,8 +191,117 @@ class ProductRegistration
         \sendResponse("View product: " . $requestData["dataId"]);
     }
 
+
     private static function addProduct(array $requestData): void
     {
-        \sendResponse("Add new product endpoint.");
+        // Retrieve authentication token
+        $token = $requestData["token"] ?? "";
+
+        if (!is_string($token) || $token === "") {
+            \sendResponse(null, 401, "Authentication required.");
+            return;
+        }
+
+        try {
+            // Validate authentication token
+            $userId = Token::getUserId($token);
+
+            if ($userId === null) {
+                \sendResponse(null, 401, "Invalid or expired token.");
+                return;
+            }
+
+            // Check administrator permissions
+            if (!Users::isAdmin($userId)) {
+                \sendResponse(null, 403, "Administrator access required.");
+                return;
+            }
+
+            // Retrieve product details
+            $serialNumber = $requestData["serialNumber"] ?? "";
+            $productName = $requestData["productName"] ?? "";
+            $warrantyYears = $requestData["warrantyYears"] ?? "";
+
+            // Validate input types
+            if (
+                !is_string($serialNumber) ||
+                !is_string($productName) ||
+                (!is_string($warrantyYears) &&
+                    !is_int($warrantyYears))
+            ) {
+
+                \sendResponse(null, 400, "Invalid input.");
+                return;
+            }
+
+            $serialNumber = trim($serialNumber);
+            $productName = trim($productName);
+
+            // Validate required fields
+            if ($serialNumber === "" || $productName === "") {
+                \sendResponse(null, 400, "All fields are required.");
+                return;
+            }
+
+            // Validate field lengths
+            if (
+                strlen($serialNumber) > 50 ||
+                strlen($productName) > 150
+            ) {
+
+                \sendResponse(null, 400, "Serial number or product name is too long.");
+                return;
+            }
+
+            // Validate warranty duration
+            $warrantyYears = filter_var(
+                $warrantyYears,
+                FILTER_VALIDATE_INT,
+                [
+                    "options" => [
+                        "min_range" => 1,
+                        "max_range" => 2147483647
+                    ]
+                ]
+            );
+
+            if ($warrantyYears === false) {
+                \sendResponse(null, 400, "Invalid warranty duration.");
+                return;
+            }
+
+            // Prevent duplicate serial numbers
+            if (Products::exists($serialNumber)) {
+                \sendResponse(null, 409, "Product already exists.");
+                return;
+            }
+
+            // Create the product
+            Products::create(
+                $serialNumber,
+                $productName,
+                $warrantyYears
+            );
+
+            // Return successful response
+            \sendResponse([
+                "message" => "Product added successfully.",
+                "serialNumber" => $serialNumber,
+                "productName" => $productName,
+                "warrantyYears" => $warrantyYears
+            ], 201);
+
+        } catch (\PDOException $e) {
+
+            if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+                \sendResponse(null, 409, "Product already exists.");
+                return;
+            }
+
+            error_log($e->getMessage());
+
+            \sendResponse(null, 500, "Failed to add product.");
+        }
     }
+
 }

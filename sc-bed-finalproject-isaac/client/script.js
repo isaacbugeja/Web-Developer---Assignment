@@ -152,6 +152,8 @@ handleForm("loginForm", "authMessage", async (data, form) => {
   $("dashboard").hidden = false;
   $("logout").hidden = false;
   $("detail").hidden = true;
+  const role = payload?.user?.role ?? payload?.role;
+  $("adminPanel").hidden = role !== "admin";
 
   const fullName = payload?.user?.name ?? payload?.name ?? "";
   const firstName = fullName.trim().split(/\s+/)[0];
@@ -314,6 +316,7 @@ $("closeDetail").addEventListener("click", () => {
 const now = new Date();
 $("purchaseDate").max =
   `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
 handleForm("registerProduct", "dashboardMessage", async (data, form) => {
   const result = await api("POST", "/ProductRegistration", data, true);
   if (result.status !== 201)
@@ -321,6 +324,18 @@ handleForm("registerProduct", "dashboardMessage", async (data, form) => {
   form.reset();
   showMessage("dashboardMessage", "Your product has been registered.");
   await loadProducts();
+});
+
+handleForm("addProductForm", "dashboardMessage", async (data, form) => {
+  const result = await api("POST", "/ProductRegistration/add", data, true);
+
+  if (result.status !== 201) {
+    throw new Error("The API did not confirm product creation.");
+  }
+
+  form.reset();
+
+  showMessage("dashboardMessage", "Product added successfully.");
 });
 
 function showSignedOut(message = "") {
@@ -332,6 +347,8 @@ function showSignedOut(message = "") {
   $("products").replaceChildren();
   $("detailFields").replaceChildren();
   $("auth").hidden = false;
+  $("adminPanel").hidden = true;
+  $("addProductForm").reset();
   showAuthMode(false);
   if (message) showMessage("authMessage", message, "info");
 }
