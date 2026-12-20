@@ -4,10 +4,11 @@ namespace com\icemalta\kahuna\controller;
 
 require_once __DIR__ . '/../model/Registration.php';
 require_once __DIR__ . '/../model/Token.php';
+require_once __DIR__ . '/../model/Products.php';
 
 use com\icemalta\kahuna\model\Registration;
 use com\icemalta\kahuna\model\Token;
-
+use com\icemalta\kahuna\model\Products;
 class ProductRegistration
 {
     public static function handle(string $requestMethod, array $requestData): void
@@ -39,10 +40,113 @@ class ProductRegistration
         }
     }
 
+
     private static function registerProduct(array $requestData): void
     {
-        \sendResponse("Product registration endpoint.");
+        // Retrieve authentication token
+        $token = $requestData["token"] ?? "";
+
+        if (!is_string($token) || $token === "") {
+            \sendResponse(null, 401, "Authentication required.");
+            return;
+        }
+
+        try {
+            // Validate token and identify user
+            $userId = Token::getUserId($token);
+
+            if ($userId === null) {
+                \sendResponse(null, 401, "Invalid or expired token.");
+                return;
+            }
+
+            // Retrieve product registration details
+            $serialNumber = $requestData["serialNumber"] ?? "";
+            $purchaseDate = $requestData["purchaseDate"] ?? "";
+
+            // Validate input
+            if (
+                !is_string($serialNumber) ||
+                !is_string($purchaseDate)
+            ) {
+                \sendResponse(null, 400, "Invalid input.");
+                return;
+            }
+
+            $serialNumber = trim($serialNumber);
+
+            if ($serialNumber === "" || $purchaseDate === "") {
+                \sendResponse(null, 400, "All fields are required.");
+                return;
+            }
+
+            if (strlen($serialNumber) > 50) {
+                \sendResponse(null, 400, "Invalid serial number.");
+                return;
+            }
+
+            // Validate purchase date
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $purchaseDate)) {
+                \sendResponse(null, 400, "Invalid date format.");
+                return;
+            }
+
+            $date = \DateTimeImmutable::createFromFormat(
+                "!Y-m-d",
+                $purchaseDate
+            );
+
+            if (
+                !$date ||
+                $date->format("Y-m-d") !== $purchaseDate ||
+                (int) $date->format("Y") < 1000 ||
+                $date > new \DateTimeImmutable("today")
+            ) {
+
+                \sendResponse(null, 400, "Invalid purchase date.");
+                return;
+            }
+
+            // Check whether the product exists
+            if (!Products::exists($serialNumber)) {
+                \sendResponse(null, 404, "Product not found.");
+                return;
+            }
+
+            // Check for duplicate registrations
+            if (Registration::isRegistered($serialNumber)) {
+                \sendResponse(null, 409, "Product already registered.");
+                return;
+            }
+
+            // Register the product
+            $registrationId = Registration::register(
+                $userId,
+                $serialNumber,
+                $purchaseDate
+            );
+
+            // Return successful response
+            \sendResponse([
+                "message" => "Product registered successfully.",
+                "registrationId" => $registrationId,
+                "serialNumber" => $serialNumber,
+                "purchaseDate" => $purchaseDate
+            ], 201);
+
+        } catch (\PDOException $e) {
+
+            if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+                \sendResponse(null, 409, "Product already registered.");
+                return;
+            }
+
+            error_log($e->getMessage());
+
+            \sendResponse(null, 500, "Product registration failed.");
+        }
     }
+
 
 
     private static function viewProducts(array $requestData): void

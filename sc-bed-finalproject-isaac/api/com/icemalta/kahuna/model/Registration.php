@@ -8,6 +8,21 @@ use com\icemalta\kahuna\util\Database;
 
 class Registration
 {
+    public static function isRegistered(string $serialNumber): bool
+    {
+        $db = Database::connect();
+
+        $sql = "SELECT 1 FROM registrations
+            WHERE serial_number = :serial_number";
+
+        $stmt = $db->prepare($sql);
+
+        $stmt->execute([
+            "serial_number" => $serialNumber
+        ]);
+
+        return (bool) $stmt->fetchColumn();
+    }
     public static function findByUserId(int $userId): array
     {
         $db = Database::connect();
@@ -31,5 +46,28 @@ class Registration
         ]);
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public static function register(
+        int $userId,
+        string $serialNumber,
+        string $purchaseDate
+    ): int {
+        $db = Database::connect();
+
+        $sql = "INSERT INTO registrations
+            (user_id, serial_number, purchase_date)
+            VALUES
+            (:user_id, :serial_number, :purchase_date)";
+
+        $stmt = $db->prepare($sql);
+
+        $stmt->execute([
+            "user_id" => $userId,
+            "serial_number" => $serialNumber,
+            "purchase_date" => $purchaseDate
+        ]);
+
+        return (int) $db->lastInsertId();
     }
 }
